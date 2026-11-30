@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kala-v1';
+const CACHE_NAME = 'kala-v2';
 const ASSETS = [
   './',
   './index.html',

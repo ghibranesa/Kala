@@ -616,12 +616,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
                 <div id="f-specific-fields">
                   <div class="form-row-2">
                     <div><label class="form-field-label">Tanggal</label><input class="form-input" id="f-date" type="date"></div>
-                    <div><label class="form-field-label">Jam</label><input class="form-input" id="f-time" type="time" value="08:00"></div>
+                    <div><label class="form-field-label">Jam (24 Jam)</label><input class="form-input time-24h" id="f-time" type="text" inputmode="numeric" maxlength="5" placeholder="18:00" value="08:00"></div>
                   </div>
                 </div>
                 <div id="f-daily-fields" class="hidden">
-                  <label class="form-field-label">Jam Setiap Hari</label>
-                  <input class="form-input" id="f-daily-time" type="time" value="08:00">
+                  <label class="form-field-label">Jam Setiap Hari (24 Jam)</label>
+                  <input class="form-input time-24h" id="f-daily-time" type="text" inputmode="numeric" maxlength="5" placeholder="21:00" value="08:00">
                 </div>
                 <button class="btn-create" onclick="createTimer()">Buat Timer →</button>
               </div>
@@ -691,8 +691,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
             </div>
           </div>
           <div class="gauge-hidden">
-            <input type="time" id="gauge-start" onchange="saveShiftSettings()">
-            <input type="time" id="gauge-end"   onchange="saveShiftSettings()">
+            <input type="text" class="time-24h" id="gauge-start" onchange="saveShiftSettings()">
+            <input type="text" class="time-24h" id="gauge-end"   onchange="saveShiftSettings()">
           </div>
         </div>
       </div>
@@ -785,15 +785,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- MODAL: Working Hours -->
 <div class="modal-overlay hidden" id="modal-pulang">
   <div class="modal-box">
-    <div class="modal-title"><span class="ic" id="ic-m-pulang"></span> Atur Jam Kerja</div>
+    <div class="modal-title"><span class="ic" id="ic-m-pulang"></span> Atur Jam Kerja (24 Jam)</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div>
-        <label class="modal-label">Jam Masuk</label>
-        <input class="modal-input" id="modal-shift-start" type="time" value="08:00">
+        <label class="modal-label">Jam Masuk (00:00–23:59)</label>
+        <input class="modal-input time-24h" id="modal-shift-start" type="text" inputmode="numeric" maxlength="5" placeholder="08:00" value="08:00">
       </div>
       <div>
-        <label class="modal-label">Jam Pulang</label>
-        <input class="modal-input" id="modal-shift-end" type="time" value="18:00">
+        <label class="modal-label">Jam Pulang (00:00–23:59)</label>
+        <input class="modal-input time-24h" id="modal-shift-end" type="text" inputmode="numeric" maxlength="5" placeholder="18:00" value="18:00">
       </div>
     </div>
     <div class="modal-actions">
@@ -849,12 +849,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <input class="modal-input" id="mt-name" type="text" placeholder="Nama event…" maxlength="100">
     </div>
     <div id="mt-specific-wrap">
-      <label class="modal-label">Tanggal &amp; Jam Target</label>
-      <input class="modal-input" id="mt-datetime" type="datetime-local">
+      <label class="modal-label">Tanggal &amp; Jam Target (24 Jam)</label>
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;">
+        <input class="modal-input" id="mt-date" type="date">
+        <input class="modal-input time-24h" id="mt-time" type="text" inputmode="numeric" maxlength="5" placeholder="18:00" value="08:00">
+      </div>
     </div>
     <div id="mt-daily-wrap" class="hidden">
-      <label class="modal-label">Jam Setiap Hari</label>
-      <input class="modal-input" id="mt-daily-time" type="time" value="08:00">
+      <label class="modal-label">Jam Setiap Hari (24 Jam)</label>
+      <input class="modal-input time-24h" id="mt-daily-time" type="text" inputmode="numeric" maxlength="5" placeholder="21:00" value="08:00">
     </div>
     <div class="modal-actions">
       <button class="modal-btn" onclick="closeModal('modal-timer')">Batal</button>
@@ -872,8 +875,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <input class="modal-input" id="td-name" type="text" placeholder="Contoh: Kirim laporan mingguan…" maxlength="100">
     </div>
     <div>
-      <label class="modal-label">Deadline Tanggal &amp; Jam (Opsional)</label>
-      <input class="modal-input" id="td-deadline" type="datetime-local">
+      <label class="modal-label">Deadline Tanggal &amp; Jam 24 Jam (Opsional)</label>
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:8px;">
+        <input class="modal-input" id="td-deadline-date" type="date">
+        <input class="modal-input time-24h" id="td-deadline-time" type="text" inputmode="numeric" maxlength="5" placeholder="21:00">
+      </div>
       <div class="modal-hint" style="margin-top:5px;">Kosongkan jika tugas tidak memiliki batas waktu tertentu.</div>
     </div>
     <div class="modal-actions">
@@ -1347,9 +1353,49 @@ function updateGauge(){
   }
 }
 
+function normalizeTime24(raw){
+  if(!raw)return null;
+  const clean=String(raw).trim().replace(/\./g,':').replace(/[^0-9:]/g,'');
+  let hh,mm;
+  if(clean.includes(':')){
+    const parts=clean.split(':');
+    if(parts.length<2)return null;
+    hh=parseInt(parts[0],10);
+    mm=parseInt(parts[1],10);
+  }else{
+    if(clean.length===1||clean.length===2){
+      hh=parseInt(clean,10);
+      mm=0;
+    }else if(clean.length===3){
+      hh=parseInt(clean.slice(0,1),10);
+      mm=parseInt(clean.slice(1,3),10);
+    }else if(clean.length>=4){
+      hh=parseInt(clean.slice(0,2),10);
+      mm=parseInt(clean.slice(2,4),10);
+    }
+  }
+  if(Number.isNaN(hh)||Number.isNaN(mm)||hh<0||hh>23||mm<0||mm>59)return null;
+  return`${pad(hh)}:${pad(mm)}`;
+}
+
+function bindTime24Inputs(){
+  document.querySelectorAll('input.time-24h').forEach(inp=>{
+    if(inp.dataset.bound24)return;
+    inp.dataset.bound24='1';
+    inp.addEventListener('blur',()=>{
+      const val=inp.value.trim();
+      if(!val){inp.value='';return;}
+      const norm=normalizeTime24(val);
+      if(norm)inp.value=norm;
+    });
+  });
+}
+
 function saveShiftSettings(){
-  state.shiftStart=document.getElementById('gauge-start').value||state.shiftStart;
-  state.shiftEnd=document.getElementById('gauge-end').value||state.shiftEnd;
+  const s=normalizeTime24(document.getElementById('gauge-start').value);
+  const e=normalizeTime24(document.getElementById('gauge-end').value);
+  if(s)state.shiftStart=s;
+  if(e)state.shiftEnd=e;
   LS.set('shiftStart',state.shiftStart);LS.set('shiftEnd',state.shiftEnd);
   updateGauge();updateMetrics();updateHeader();
 }
@@ -1608,7 +1654,8 @@ function openTodoModal(){
   document.getElementById('modal-todo-title').appendChild(mkIcon('check-square',15));
   document.getElementById('modal-todo-title').appendChild(document.createTextNode(' Tambah Tugas'));
   document.getElementById('td-name').value='';
-  document.getElementById('td-deadline').value='';
+  document.getElementById('td-deadline-date').value='';
+  document.getElementById('td-deadline-time').value='18:00';
   document.getElementById('td-save-btn').textContent='Tambah';
   document.getElementById('modal-todo').classList.remove('hidden');
   setTimeout(()=>document.getElementById('td-name').focus(),50);
@@ -1623,11 +1670,13 @@ function openEditTodo(id){
   document.getElementById('modal-todo-title').appendChild(document.createTextNode(' Edit Tugas'));
   document.getElementById('td-name').value=td.name;
   if(td.deadline){
-    // Tampilkan dalam WIB (UTC+7) agar konsisten
     const dWib=new Date(td.deadline+(7*3600000));
-    document.getElementById('td-deadline').value=dWib.toISOString().slice(0,16);
+    const iso=dWib.toISOString();
+    document.getElementById('td-deadline-date').value=iso.slice(0,10);
+    document.getElementById('td-deadline-time').value=iso.slice(11,16);
   }else{
-    document.getElementById('td-deadline').value='';
+    document.getElementById('td-deadline-date').value='';
+    document.getElementById('td-deadline-time').value='';
   }
   document.getElementById('td-save-btn').textContent='Simpan';
   document.getElementById('modal-todo').classList.remove('hidden');
@@ -1636,16 +1685,26 @@ function openEditTodo(id){
 function saveTodo(){
   const name=document.getElementById('td-name').value.trim();
   if(!name){document.getElementById('td-name').focus();return;}
-  const dlRaw=document.getElementById('td-deadline').value;
-  // Parse sebagai WIB (UTC+7) agar konsisten di semua TZ user
-  const deadline=dlRaw?new Date(dlRaw+'+07:00').getTime():null;
+  const dlDate=document.getElementById('td-deadline-date').value;
+  const dlTimeRaw=document.getElementById('td-deadline-time').value.trim();
+  let deadline=null;
+  if(dlDate){
+    const normTime=dlTimeRaw?normalizeTime24(dlTimeRaw):'23:59';
+    if(dlTimeRaw&&!normTime){
+      alert('Format jam tidak valid. Gunakan format 24 jam (contoh: 18:00 atau 21:00).');
+      document.getElementById('td-deadline-time').focus();
+      return;
+    }
+    const ts=new Date(`${dlDate}T${normTime}:00+07:00`).getTime();
+    deadline=isNaN(ts)?null:ts;
+  }
   if(state.editingTodoId){
     const idx=state.todos.findIndex(x=>x.id===state.editingTodoId);
     if(idx>=0){
-      state.todos[idx]={...state.todos[idx],name,deadline:isNaN(deadline)?null:deadline};
+      state.todos[idx]={...state.todos[idx],name,deadline};
     }
   }else{
-    state.todos.push({id:genId(),name,deadline:isNaN(deadline)?null:deadline,done:false});
+    state.todos.push({id:genId(),name,deadline,done:false});
   }
   LS.set('todos',state.todos);
   closeModal('modal-todo');
@@ -1672,9 +1731,10 @@ function openAddModal(prefillDate){
   document.getElementById('modal-timer-title').appendChild(mkIcon('timer',15));
   document.getElementById('modal-timer-title').appendChild(document.createTextNode(' Tambah Timer'));
   document.getElementById('mt-name').value='';
-  // Tampilkan waktu default dalam WIB (UTC+7)
   const nowWib=new Date(Date.now()+(7*3600000));
-  document.getElementById('mt-datetime').value=prefillDate?prefillDate+'T08:00':nowWib.toISOString().slice(0,16);
+  const iso=nowWib.toISOString();
+  document.getElementById('mt-date').value=prefillDate||iso.slice(0,10);
+  document.getElementById('mt-time').value=iso.slice(11,16);
   document.getElementById('mt-daily-time').value='08:00';
   setModalTimerMode('specific');
   document.getElementById('mt-save-btn').textContent='Tambah';
@@ -1693,10 +1753,10 @@ function openEditTimer(id){
     document.getElementById('mt-daily-time').value=t.dailyTime||'08:00';
   }else{
     setModalTimerMode('specific');
-    // Fix: gunakan pendekatan yang sama dengan openAddModal — shift manual +7j ke WIB
-    // lalu ambil ISO string (konsisten dengan saveTimer yang parse balik pakai '+07:00')
     const wib=new Date((t.timestamp||Date.now())+(7*3600000));
-    document.getElementById('mt-datetime').value=wib.toISOString().slice(0,16);
+    const iso=wib.toISOString();
+    document.getElementById('mt-date').value=iso.slice(0,10);
+    document.getElementById('mt-time').value=iso.slice(11,16);
   }
   document.getElementById('mt-save-btn').textContent='Simpan';
   document.getElementById('modal-timer').classList.remove('hidden');
@@ -1708,13 +1768,23 @@ function saveTimer(){
   let entry;
   const isDaily=!document.getElementById('mt-daily-wrap').classList.contains('hidden');
   if(isDaily){
-    const dailyTime=document.getElementById('mt-daily-time').value||'08:00';
-    entry={name,daily:true,dailyTime,id:state.editingId||genId()};
+    const normDaily=normalizeTime24(document.getElementById('mt-daily-time').value||'08:00');
+    if(!normDaily){
+      alert('Format jam tidak valid. Gunakan format 24 jam (contoh: 18:00 atau 21:00).');
+      document.getElementById('mt-daily-time').focus();
+      return;
+    }
+    entry={name,daily:true,dailyTime:normDaily,id:state.editingId||genId()};
   }else{
-    const dt=document.getElementById('mt-datetime').value;
-    if(!dt){document.getElementById('mt-datetime').focus();return;}
-    // Parse sebagai WIB (UTC+7) agar konsisten di semua TZ user
-    const ts=new Date(dt+'+07:00').getTime();if(isNaN(ts))return;
+    const dVal=document.getElementById('mt-date').value;
+    const normTime=normalizeTime24(document.getElementById('mt-time').value||'00:00');
+    if(!dVal){document.getElementById('mt-date').focus();return;}
+    if(!normTime){
+      alert('Format jam tidak valid. Gunakan format 24 jam (contoh: 18:00 atau 21:00).');
+      document.getElementById('mt-time').focus();
+      return;
+    }
+    const ts=new Date(`${dVal}T${normTime}:00+07:00`).getTime();if(isNaN(ts))return;
     entry={name,timestamp:ts,id:state.editingId||genId()};
   }
   if(state.editingId){
@@ -1744,13 +1814,24 @@ function createTimer(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){document.getElementById('f-name').focus();return;}
   if(state.formMode==='specific'){
-    const date=document.getElementById('f-date').value,time=document.getElementById('f-time').value;
+    const date=document.getElementById('f-date').value;
+    const normTime=normalizeTime24(document.getElementById('f-time').value||'00:00');
     if(!date){document.getElementById('f-date').focus();return;}
-    const ts=new Date(`${date}T${time||'00:00'}+07:00`).getTime();if(isNaN(ts))return;
+    if(!normTime){
+      alert('Format jam tidak valid. Gunakan format 24 jam (contoh: 18:00 atau 21:00).');
+      document.getElementById('f-time').focus();
+      return;
+    }
+    const ts=new Date(`${date}T${normTime}:00+07:00`).getTime();if(isNaN(ts))return;
     state.timers.push({name,timestamp:ts,id:genId()});
   }else{
-    const dailyTime=document.getElementById('f-daily-time').value||'08:00';
-    state.timers.push({name,daily:true,dailyTime,id:genId()});
+    const normDaily=normalizeTime24(document.getElementById('f-daily-time').value||'08:00');
+    if(!normDaily){
+      alert('Format jam tidak valid. Gunakan format 24 jam (contoh: 18:00 atau 21:00).');
+      document.getElementById('f-daily-time').focus();
+      return;
+    }
+    state.timers.push({name,daily:true,dailyTime:normDaily,id:genId()});
   }
   state.timers.sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
   LS.set('timers',state.timers);
@@ -2602,7 +2683,7 @@ window.addEventListener('appinstalled',()=>{
 (function init(){
   const now=new Date();
   state.calYear=now.getFullYear();state.calMonth=now.getMonth();
-  initIcons();initGauge();applyState();tick();fetchRandomAyat();detectLocation();
+  initIcons();initGauge();bindTime24Inputs();applyState();tick();fetchRandomAyat();detectLocation();
   setInterval(tick,250);
 
   if('serviceWorker' in navigator){
