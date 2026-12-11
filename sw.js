@@ -1,10 +1,15 @@
-const CACHE_NAME = 'kala-v2';
+const CACHE_NAME = 'kala-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-512.png',
-  './cat-header.png'
+  './cat-header.png',
+  './motion.js',
+  './vendor/gsap.min.js',
+  './vendor/ScrollTrigger.min.js',
+  './vendor/lenis.min.js',
+  './vendor/lenis.css'
 ];
 
 // Install: simpan aset inti & langsung aktifkan SW baru tanpa nunggu
