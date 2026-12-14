@@ -1,96 +1,92 @@
-# Kala — Daily Routine, Work Shift & Countdown Dashboard
+<div align="center">
+  <img src="./cat-header.png" alt="Kala Logo" width="76" />
+  <h1>Kala</h1>
+  <p><strong>Daily Routine, Work Shift & Countdown Dashboard</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/PWA-Offline_Ready-3ea494?style=flat-square&logo=pwa&logoColor=white" alt="PWA" />
+    <img src="https://img.shields.io/badge/Vanilla_JS-ES6+-4f82a0?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript" />
+    <img src="https://img.shields.io/badge/Theme-Glassmorphism-162436?style=flat-square" alt="Glassmorphism" />
+  </p>
+</div>
 
-**Kala** adalah aplikasi web progresif (*Progressive Web App* / PWA) berarsitektur *single-page* yang dirancang sebagai ruang waktu harian untuk memantau hitung mundur hari besar Islam, jadwal sholat otomatis berbasis lokasi, progres jam kerja (*shift*), agenda harian (*to-do list*), serta pengingat kustom dalam satu antarmuka *glassmorphism* yang bersih dan responsif.
-
----
-
-## Fitur Utama
-
-### 1. Header Waktu, Lokasi & Ibadah Harian
-* **Jam Real-Time WIB & Kalender Ganda:** Menampilkan jam digital zona waktu Indonesia Barat (`UTC+7`), tanggal Masehi lengkap dalam bahasa Indonesia, serta konversi tanggal Hijriah otomatis.
-* **Jadwal Sholat Otomatis (Standar Kemenag RI):** Mengambil jadwal Subuh, Dzuhur, Ashar, Maghrib, dan Isya menggunakan API Aladhan (`method=20`) berdasarkan koordinat GPS perangkat (dengan *fallback* otomatis ke zona waktu perangkat jika izin lokasi ditolak) serta dilengkapi hitung mundur menuju waktu sholat berikutnya.
-* **Kutipan Ayat Al-Qur'an Acak:** Mengambil ayat Al-Qur'an beserta terjemahan bahasa Indonesia secara acak dari API AlQuran Cloud lengkap dengan teks Arab (`Amiri`), nomor surah, dan tombol acak ulang.
-* **Generator Instagram Story (9:16):** Merender kartu gambar beresolusi penuh (`1080×1920`) berisi kutipan ayat terpilih, tanggal Masehi/Hijriah, dan hitung mundur Ramadhan/Syawal yang siap dibagikan langsung melalui *Web Share API* atau diunduh sebagai file PNG.
-
-### 2. Sorotan Utama & Kalender Interaktif
-* **Hero Countdown Ramadhan & Syawal 1448H:** Hitung mundur presisi (Hari, Jam, Menit, Detik) menuju 1 Ramadhan dan 1 Syawal 1448H dengan bilah progres perjalanan serta tombol penyesuaian tanggal manual (`± hari`) untuk mengikuti ketetapan sidang isbat.
-* **Ringkasan 4 Metrik Utama:** Menampilkan sisa hari menuju Ramadhan, sisa hari menuju Syawal, total *event* & tugas aktif, serta target jam pulang hari ini.
-* **Kalender Nasional & Custom:** Kalender bulanan interaktif yang menandai **Hari Libur Nasional** (2026–2027), **Hari Peringatan Nasional**, tanggal target Ramadhan/Syawal, serta jadwal *custom timer* pengguna.
-
-### 3. Pelacak Aktivitas & Jadwal Kerja (*Shift*)
-* **Status Kehadiran Dinamis:** Lencana status kerja interaktif (**WFO**, **WFH**, **Day Off**, dan **Off Duty**) yang dapat diatur polanya per hari dalam seminggu maupun di-*override* khusus untuk hari ini.
-* **Hitung Mundur Jam Pulang:** Menghitung sisa waktu secara *real-time* hingga jam selesai kerja.
-* **Gauge Progres Shift:** Indikator busur setengah lingkaran berbasis SVG yang memvisualisasikan persentase waktu kerja yang telah berjalan (mendukung *shift* normal maupun *overnight* lintas tengah malam) beserta sisa durasi kerja.
-
-### 4. Agenda & Pengingat (*To-Do List* & *Custom Timers*)
-* **To-Do List dengan Tenggat Waktu:** Manajemen tugas harian dengan indikator status selesai, pengurutan otomatis berdasarkan tenggat waktu terdekat, dan penanda status *overdue* (terlewat).
-* **Custom Timers (Sekali Waktu & Harian Berulang):** Mendukung pembuatan pengingat untuk tanggal/jam spesifik maupun rutinitas harian berulang (format 24 jam), dilengkapi fitur pencarian cepat (*live search*) dan kartu sorotan **Event Terdekat**.
-
-### 5. Manajemen Data Lokal & Dukungan PWA Offline
-* **100% Client-Side Storage:** Seluruh data jadwal, tugas, dan pengaturan disimpan secara lokal di peramban (`localStorage`) tanpa memerlukan akun atau *backend*.
-* **Ekspor & Impor JSON:** Fitur pencadangan (*backup*) dan pemulihan (*restore*) seluruh data pengguna ke dalam file `.json`.
-* **Installable PWA & Offline-Ready:** Dilengkapi *Service Worker* (`sw.js`), *Web App Manifest*, serta aset lokal sehingga dapat dipasang di layar utama Android, iOS, maupun Desktop.
-* **Adaptif Light & Dark Mode:** Menyesuaikan tema terang/gelap sistem secara otomatis dengan palet warna *frosted glass* dan dukungan aksesibilitas (`prefers-reduced-transparency` & `prefers-reduced-motion`).
+**Kala** adalah aplikasi web progresif (*Progressive Web App*) berbasis *single-page* yang dirancang sebagai ruang waktu harian. Seluruh kebutuhan waktu—mulai dari hitung mundur hari besar Islam, jadwal sholat otomatis berbasis lokasi, pelacak *shift* kerja, hingga agenda harian—dirangkum dalam satu antarmuka *glassmorphism* yang ringan dan adaptif.
 
 ---
 
-## Teknologi & Pustaka yang Digunakan
+## ✨ Fitur Utama
 
-* **Core:** HTML5, CSS3 (Custom Properties, Grid, Flexbox, Glassmorphism), Vanilla JavaScript (ES6+)
-* **Animasi & Smooth Scroll (Lokal/Offline):** GSAP, ScrollTrigger, dan Lenis (`./vendor/`)
-* **Tipografi:** Google Fonts (`Space Grotesk`, `Inter`, dan `Amiri`)
-* **API Eksternal:**
-  * [Aladhan Prayer Times API](https://aladhan.com/prayer-times-api) — Jadwal sholat harian metode Kemenag RI (`method=20`)
-  * [AlQuran Cloud API](https://alquran.cloud/api) — Teks Uthmani & terjemahan bahasa Indonesia (`id.indonesian`)
-  * [BigDataCloud Reverse Geocoding API](https://www.bigdatacloud.com/) — Deteksi nama wilayah/kota dari koordinat GPS
+* 🕌 **Ibadah & Lokasi Otomatis**
+  * **Jadwal Sholat Kemenag RI:** Otomatis menyesuaikan koordinat GPS perangkat (`Aladhan API method=20`) lengkap dengan hitung mundur menuju waktu sholat berikutnya.
+  * **Ayat Al-Qur'an Acak & Story Generator:** Menampilkan kutipan ayat beserta terjemahan bahasa Indonesia, serta fitur ekspor gambar ukuran **Instagram Story (`1080×1920`)** yang siap dibagikan.
+* 🌙 **Sorotan Utama & Kalender Interaktif**
+  * **Countdown Ramadhan & Syawal 1448H:** Hitung mundur presisi lengkap dengan bilah progres dan tombol koreksi tanggal manual (`± hari`) untuk menyesuaikan sidang isbat.
+  * **Kalender Nasional & Custom:** Menandai hari libur nasional (2026–2027), hari peringatan, serta pengingat pribadi.
+* 💼 **Pelacak Aktivitas & Shift Kerja**
+  * **Status Kehadiran Dinamis:** Lencana interaktif (**WFO**, **WFH**, **Day Off**, **Off Duty**) dengan pengaturan jadwal mingguan maupun *override* harian.
+  * **Hitung Mundur Pulang & Gauge Shift:** Visualisasi busur SVG untuk memantau persentase durasi kerja (mendukung *shift* normal maupun lintas tengah malam).
+* 📝 **Agenda & Pengingat**
+  * **To-Do List & Custom Timers:** Manajemen tugas dengan tenggat waktu (*overdue indicator*), pengingat harian berulang, serta pencarian cepat.
+* 💾 **Offline-Ready & Privasi Penuh**
+  * **100% Penyimpanan Lokal:** Data tersimpan aman di peramban (`localStorage`) tanpa perlu *login*, didukung fitur **Ekspor / Impor JSON** untuk pencadangan data.
 
 ---
 
-## Struktur Proyek
+## 🛠️ Teknologi & API
+
+| Kategori | Teknologi / Layanan |
+| :--- | :--- |
+| **Frontend** | HTML5, CSS3 (Custom Properties & Glassmorphism), Vanilla JS (ES6+) |
+| **Animasi** | GSAP, ScrollTrigger, Lenis (`./vendor/`) |
+| **Tipografi** | Space Grotesk, Inter, Amiri |
+| **API Data** | Aladhan Prayer Times, AlQuran Cloud, BigDataCloud Geocoding |
+
+---
+
+## 📁 Struktur Proyek
 
 ```text
 kala/
-├── index.html              # Struktur utama aplikasi, gaya CSS, dan logika inti JS
-├── manifest.json           # Konfigurasi PWA (nama, ikon, warna tema, mode tampilan)
-├── sw.js                   # Service Worker untuk caching aset dan dukungan offline
-├── motion.js               # Pengaturan animasi GSAP, ScrollTrigger, dan Lenis
-├── icon-512.png            # Ikon aplikasi utama (512x512)
-├── cat-header.png          # Ikon maskot header dan watermark Story Generator
-└── vendor/
-    ├── gsap.min.js         # Pustaka animasi GSAP lokal
-    ├── ScrollTrigger.min.js# Plugin ScrollTrigger lokal
-    ├── lenis.min.js        # Pustaka smooth scrolling Lenis lokal
-    └── lenis.css           # Stylesheet bawaan Lenis
+├── index.html          # Struktur utama, styling CSS, dan logika aplikasi
+├── manifest.json       # Konfigurasi Progressive Web App (PWA)
+├── sw.js               # Service Worker untuk caching & mode offline
+├── motion.js           # Konfigurasi animasi GSAP & Lenis
+├── icon-512.png        # Ikon aplikasi utama
+├── cat-header.png      # Ikon maskot header & watermark Story
+└── vendor/             # Pustaka GSAP, ScrollTrigger, & Lenis lokal
 ```
 
 ---
 
-## Cara Menjalankan Secara Lokal
+## 🚀 Cara Menjalankan Lokal
 
-Karena aplikasi ini menggunakan *Service Worker* dan *Geolocation API*, jalankan proyek melalui *local HTTP server* (bukan membuka file `file://` secara langsung):
+Karena menggunakan *Service Worker* dan *Geolocation API*, jalankan melalui *local HTTP server*:
 
-1. **Kloning atau unduh repositori ini:**
-   ```bash
-   git clone https://github.com/username/kala.git
-   cd kala
-   ```
-2. **Jalankan server lokal** (pilih salah satu):
-   * Menggunakan Python:
-     ```bash
-     python -m http.server 8080
-     ```
-   * Menggunakan Node.js (`npx serve`):
-     ```bash
-     npx serve .
-     ```
-   * Atau gunakan ekstensi **Live Server** di Visual Studio Code.
-3. Buka `http://localhost:8080` di peramban.
+```bash
+# 1. Masuk ke folder proyek
+cd kala
+
+# 2. Jalankan server lokal (pilih salah satu)
+python -m http.server 8080
+# atau
+npx serve .
+```
+Buka `http://localhost:8080` melalui peramban.
 
 ---
 
-## Lisensi & Kontak Pengembang
+## 📌 Ketentuan Penggunaan & Kontak
 
-Hak Cipta © 2026 **Ghibran Esa Anugrah**. Dirilis di bawah lisensi **MIT License**.
+Proyek ini dibuat dan dikembangkan oleh **Ghibran Esa Anugrah**.
+Jika ingin menggunakan ulang, memodifikasi, atau mengembangkan proyek ini lebih lanjut, harap **mencantumkan nama pembuat asli** atau **meminta izin terlebih dahulu** melalui salah satu kontak berikut:
 
-* **Email:** [ghibranesa71576@gmail.com](mailto:ghibranesa71576@gmail.com)
-* **Instagram:** [@ghibraines](https://instagram.com/ghibraines)
+<p>
+  <a href="mailto:ghibranesa71576@gmail.com">
+    <img src="https://img.shields.io/badge/Email-ghibranesa71576%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+  </a>
+  <a href="https://linkedin.com/in/ghibranesa">
+    <img src="https://img.shields.io/badge/LinkedIn-Ghibran_Esa_Anugrah-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+  </a>
+  <a href="https://instagram.com/ghibraines">
+    <img src="https://img.shields.io/badge/Instagram-%40ghibraines-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
+  </a>
+</p>
